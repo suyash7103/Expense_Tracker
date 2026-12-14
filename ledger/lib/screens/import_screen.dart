@@ -103,15 +103,11 @@ class _ImportScreenState extends State<ImportScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const SectionLabel(
                   'Import from export files',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  subtitle: importHelpBody,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  importHelpBody,
-                  style: TextStyle(color: LedgerColors.muted, height: 1.4),
-                ),
                 const SizedBox(height: 12),
                 ...importTips.map(
                   (t) => Padding(
@@ -124,7 +120,7 @@ class _ImportScreenState extends State<ImportScreen> {
                           width: 6,
                           height: 6,
                           decoration: const BoxDecoration(
-                            color: LedgerColors.amber,
+                            color: LedgerColors.brass,
                             shape: BoxShape.circle,
                           ),
                         ),

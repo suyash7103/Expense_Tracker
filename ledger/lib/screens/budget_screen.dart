@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../data/ledger_store.dart';
 import '../services/formatters.dart';
@@ -33,30 +34,26 @@ class _BudgetScreenState extends State<BudgetScreen> {
         : 'You can aim to save about ${formatInr(remaining)} this month.';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
         FadeSlideIn(
           child: Panel(
+            glow: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const SectionLabel(
                   'This month',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                  subtitle: 'Salary − fixed − variable → room to save',
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Salary − fixed − variable → room to save',
-                  style: TextStyle(color: LedgerColors.muted),
-                ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   mainAxisSpacing: 10,
                   crossAxisSpacing: 10,
-                  childAspectRatio: 1.7,
+                  childAspectRatio: 1.65,
                   children: [
                     _Stat('Income', formatInr(store.income)),
                     _Stat('Fixed', formatInr(store.fixedTotal)),
@@ -68,7 +65,7 @@ class _BudgetScreenState extends State<BudgetScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 ProgressTrack(
                   value: store.spentRatio,
                   over: store.spentRatio > 1,
@@ -76,95 +73,112 @@ class _BudgetScreenState extends State<BudgetScreen> {
                 const SizedBox(height: 12),
                 Text(
                   hint,
-                  style: const TextStyle(color: LedgerColors.muted),
+                  style: GoogleFonts.manrope(
+                    color: LedgerColors.muted,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        Panel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Fixed monthly',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              if (store.fixed.isEmpty)
-                const Text(
-                  'No fixed costs yet.',
-                  style: TextStyle(color: LedgerColors.muted),
-                )
-              else
-                ...store.fixed.map(
-                  (f) => ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(f.name),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          formatInr(f.amount),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            await store.deleteFixed(f.id);
-                            setState(() {});
-                          },
-                          style: TextButton.styleFrom(
-                            foregroundColor: LedgerColors.danger,
-                          ),
-                          child: const Text('Remove'),
-                        ),
-                      ],
-                    ),
-                  ),
+        const SizedBox(height: 14),
+        FadeSlideIn(
+          delay: const Duration(milliseconds: 90),
+          child: Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionLabel(
+                  'Fixed monthly',
+                  subtitle: 'Rent, SIPs, and other recurring hits',
                 ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: TextField(
-                      controller: nameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Name',
-                        hintText: 'PG rent',
+                const SizedBox(height: 10),
+                if (store.fixed.isEmpty)
+                  Text(
+                    'No fixed costs yet.',
+                    style: GoogleFonts.manrope(color: LedgerColors.muted),
+                  )
+                else
+                  ...store.fixed.map(
+                    (f) => Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              f.name,
+                              style: GoogleFonts.manrope(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            formatInr(f.amount),
+                            style: GoogleFonts.manrope(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await store.deleteFixed(f.id);
+                              setState(() {});
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: LedgerColors.danger,
+                            ),
+                            child: const Text('Remove'),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: TextField(
-                      controller: amountCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: '₹'),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: nameCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Name',
+                          hintText: 'PG rent',
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              FilledButton(
-                onPressed: () async {
-                  final amount = double.tryParse(amountCtrl.text);
-                  if (nameCtrl.text.trim().isEmpty ||
-                      amount == null ||
-                      amount <= 0) {
-                    return;
-                  }
-                  await store.addFixed(nameCtrl.text.trim(), amount);
-                  nameCtrl.clear();
-                  amountCtrl.clear();
-                  setState(() {});
-                },
-                child: const Text('Add fixed cost'),
-              ),
-            ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      flex: 2,
+                      child: TextField(
+                        controller: amountCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(labelText: '₹'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () async {
+                    final amount = double.tryParse(amountCtrl.text);
+                    if (nameCtrl.text.trim().isEmpty ||
+                        amount == null ||
+                        amount <= 0) {
+                      return;
+                    }
+                    await store.addFixed(nameCtrl.text.trim(), amount);
+                    nameCtrl.clear();
+                    amountCtrl.clear();
+                    setState(() {});
+                  },
+                  child: const Text('Add fixed cost'),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -184,23 +198,36 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color border;
-    final Color bg;
+    final List<Color> bg;
     switch (tone) {
       case _StatTone.good:
         border = LedgerColors.mint.withValues(alpha: 0.35);
-        bg = LedgerColors.mint.withValues(alpha: 0.14);
+        bg = [
+          LedgerColors.mint.withValues(alpha: 0.16),
+          LedgerColors.mint.withValues(alpha: 0.06),
+        ];
       case _StatTone.warn:
         border = LedgerColors.danger.withValues(alpha: 0.35);
-        bg = LedgerColors.danger.withValues(alpha: 0.12);
+        bg = [
+          LedgerColors.danger.withValues(alpha: 0.14),
+          LedgerColors.danger.withValues(alpha: 0.05),
+        ];
       case _StatTone.normal:
         border = LedgerColors.line;
-        bg = Colors.black.withValues(alpha: 0.22);
+        bg = [
+          LedgerColors.voidBlack.withValues(alpha: 0.4),
+          LedgerColors.elevated.withValues(alpha: 0.4),
+        ];
     }
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: bg,
+        ),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: border),
       ),
       child: Column(
@@ -209,12 +236,19 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(color: LedgerColors.muted, fontSize: 12),
+            style: GoogleFonts.manrope(
+              color: LedgerColors.muted,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           Text(
             value,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            style: GoogleFonts.manrope(
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+            ),
           ),
         ],
       ),

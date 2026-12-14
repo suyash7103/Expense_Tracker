@@ -71,57 +71,35 @@ class _SetupScreenState extends State<SetupScreen> {
       'PG rent, allowance, EMIs — anything that repeats every month.',
     ];
 
-    return Scaffold(
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned(
-              top: 40,
-              left: 20,
-              right: 20,
-              child: IgnorePointer(
-                child: Container(
-                  height: 180,
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      colors: [
-                        LedgerColors.amber.withValues(alpha: 0.22),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: FadeSlideIn(
-                    child: Panel(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const BrandMark(size: 36),
-                          const SizedBox(height: 14),
-                          Text(
-                            titles[step],
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.6,
-                              height: 1.15,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            subs[step],
-                            style: const TextStyle(
-                              color: LedgerColors.muted,
-                              height: 1.4,
-                            ),
-                          ),
+    return Atmosphere(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: FadeSlideIn(
+                  child: Panel(
+                    glow: true,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const BrandMark(size: 36),
+                        const SizedBox(height: 14),
+                        Text(
+                          titles[step],
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          subs[step],
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: LedgerColors.muted,
+                                height: 1.4,
+                              ),
+                        ),
                           const SizedBox(height: 20),
                           if (step == 0)
                             FilledButton(
@@ -231,7 +209,7 @@ class _SetupScreenState extends State<SetupScreen> {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: active
-                                      ? LedgerColors.amber
+                                      ? LedgerColors.brass
                                       : Colors.white24,
                                 ),
                               );
@@ -244,9 +222,8 @@ class _SetupScreenState extends State<SetupScreen> {
                 ),
               ),
             ),
-          ],
+          ),
         ),
-      ),
     );
   }
 }

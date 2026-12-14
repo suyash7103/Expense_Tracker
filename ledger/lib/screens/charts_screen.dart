@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../data/ledger_store.dart';
 import '../services/formatters.dart';
@@ -56,67 +57,74 @@ class _ChartsScreenState extends State<ChartsScreen> {
   Widget build(BuildContext context) {
     final data = _data();
     final peak = data.fold<double>(0, (m, p) => p.total > m ? p.total : m);
+    final sum = data.fold<double>(0, (s, p) => s + p.total);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
         FadeSlideIn(
           child: Panel(
+            glow: true,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const SectionLabel(
                   'Spend trends',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Day-wise, weekly, and monthly totals',
-                  style: TextStyle(color: LedgerColors.muted),
+                  subtitle: 'Day-wise, weekly, and monthly totals',
                 ),
                 const SizedBox(height: 14),
                 SegmentedButton<ChartRange>(
                   segments: const [
                     ButtonSegment(value: ChartRange.day, label: Text('Daily')),
                     ButtonSegment(
-                        value: ChartRange.week, label: Text('Weekly')),
+                      value: ChartRange.week,
+                      label: Text('Weekly'),
+                    ),
                     ButtonSegment(
-                        value: ChartRange.month, label: Text('Monthly')),
+                      value: ChartRange.month,
+                      label: Text('Monthly'),
+                    ),
                   ],
                   selected: {range},
                   onSelectionChanged: (s) => setState(() => range = s.first),
-                  style: ButtonStyle(
+                  style: const ButtonStyle(
                     visualDensity: VisualDensity.compact,
-                    foregroundColor: WidgetStateProperty.resolveWith((states) {
-                      return states.contains(WidgetState.selected)
-                          ? LedgerColors.ink
-                          : LedgerColors.muted;
-                    }),
                   ),
                 ),
                 const SizedBox(height: 16),
+                if (peak > 0)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ChartStat('Range total', formatInr(sum)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _ChartStat('Peak bar', formatInr(peak)),
+                      ),
+                    ],
+                  ),
+                if (peak > 0) const SizedBox(height: 16),
                 SizedBox(
-                  height: 260,
+                  height: 280,
                   child: peak == 0
-                      ? const Center(
+                      ? Center(
                           child: Text(
                             'Add some expenses to see charts.',
-                            style: TextStyle(color: LedgerColors.muted),
+                            style: GoogleFonts.manrope(
+                              color: LedgerColors.muted,
+                            ),
                           ),
                         )
                       : BarChart(
                           BarChartData(
                             alignment: BarChartAlignment.spaceAround,
-                            maxY: peak * 1.2,
+                            maxY: peak * 1.22,
                             gridData: FlGridData(
                               show: true,
                               drawVerticalLine: false,
                               getDrawingHorizontalLine: (v) => FlLine(
-                                color: Colors.white.withValues(alpha: 0.06),
+                                color: Colors.white.withValues(alpha: 0.05),
                                 strokeWidth: 1,
                               ),
                             ),
@@ -131,14 +139,15 @@ class _ChartsScreenState extends State<ChartsScreen> {
                               leftTitles: AxisTitles(
                                 sideTitles: SideTitles(
                                   showTitles: true,
-                                  reservedSize: 44,
+                                  reservedSize: 46,
                                   getTitlesWidget: (v, meta) => Text(
                                     v >= 1000
                                         ? '₹${(v / 1000).toStringAsFixed(0)}k'
                                         : '₹${v.toInt()}',
-                                    style: const TextStyle(
+                                    style: GoogleFonts.manrope(
                                       color: LedgerColors.muted,
                                       fontSize: 10,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ),
@@ -151,19 +160,19 @@ class _ChartsScreenState extends State<ChartsScreen> {
                                     if (i < 0 || i >= data.length) {
                                       return const SizedBox.shrink();
                                     }
-                                    // Show fewer labels on dense daily chart
                                     if (range == ChartRange.day &&
                                         i % 3 != 0 &&
                                         i != data.length - 1) {
                                       return const SizedBox.shrink();
                                     }
                                     return Padding(
-                                      padding: const EdgeInsets.only(top: 6),
+                                      padding: const EdgeInsets.only(top: 8),
                                       child: Text(
                                         data[i].label,
-                                        style: const TextStyle(
+                                        style: GoogleFonts.manrope(
                                           color: LedgerColors.muted,
                                           fontSize: 10,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     );
@@ -178,11 +187,21 @@ class _ChartsScreenState extends State<ChartsScreen> {
                                   barRods: [
                                     BarChartRodData(
                                       toY: data[i].total,
-                                      width: range == ChartRange.day ? 10 : 18,
+                                      width: range == ChartRange.day ? 11 : 20,
                                       borderRadius: const BorderRadius.vertical(
-                                        top: Radius.circular(6),
+                                        top: Radius.circular(8),
                                       ),
-                                      color: LedgerColors.amber,
+                                      gradient: LinearGradient(
+                                        begin: Alignment.bottomCenter,
+                                        end: Alignment.topCenter,
+                                        colors: [
+                                          LedgerColors.brass
+                                              .withValues(alpha: 0.35),
+                                          LedgerColors.brass,
+                                          LedgerColors.mint
+                                              .withValues(alpha: 0.85),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -194,9 +213,9 @@ class _ChartsScreenState extends State<ChartsScreen> {
                                 getTooltipItem: (group, gIdx, rod, rIdx) {
                                   return BarTooltipItem(
                                     '${data[group.x].label}\n${formatInr(rod.toY)}',
-                                    const TextStyle(
+                                    GoogleFonts.manrope(
                                       color: LedgerColors.ink,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: FontWeight.w700,
                                       fontSize: 12,
                                     ),
                                   );
@@ -204,6 +223,8 @@ class _ChartsScreenState extends State<ChartsScreen> {
                               ),
                             ),
                           ),
+                          duration: const Duration(milliseconds: 450),
+                          curve: Curves.easeOutCubic,
                         ),
                 ),
               ],
@@ -211,6 +232,46 @@ class _ChartsScreenState extends State<ChartsScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ChartStat extends StatelessWidget {
+  const _ChartStat(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: LedgerColors.voidBlack.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LedgerColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: GoogleFonts.manrope(
+              color: LedgerColors.muted,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: GoogleFonts.manrope(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

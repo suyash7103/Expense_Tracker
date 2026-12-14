@@ -49,14 +49,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                const SectionLabel(
                   'Income',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Currency is INR (₹). Dates use India-friendly formatting.',
-                  style: TextStyle(color: LedgerColors.muted),
+                  subtitle:
+                      'Currency is INR (₹). Dates use India-friendly formatting.',
                 ),
                 const SizedBox(height: 14),
                 TextField(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../data/ledger_store.dart';
 import '../models/models.dart';
@@ -20,17 +21,17 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: LedgerColors.elevated,
+      backgroundColor: LedgerColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
         return Padding(
           padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 16,
-            bottom: MediaQuery.viewInsetsOf(ctx).bottom + 16,
+            left: 18,
+            right: 18,
+            top: 18,
+            bottom: MediaQuery.viewInsetsOf(ctx).bottom + 18,
           ),
           child: ExpenseForm(
             initial: existing,
@@ -56,63 +57,65 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
           Row(
             children: [
               const Expanded(
-                child: Text(
+                child: SectionLabel(
                   'Expenses',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  subtitle: 'Variable spends, local only',
                 ),
               ),
               FilledButton.tonalIcon(
                 onPressed: () => _openEditor(),
-                icon: const Icon(Icons.add),
+                icon: const Icon(Icons.add_rounded),
                 label: const Text('Add'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: LedgerColors.amber.withValues(alpha: 0.18),
-                  foregroundColor: LedgerColors.amber,
+                  backgroundColor: LedgerColors.brass.withValues(alpha: 0.18),
+                  foregroundColor: LedgerColors.brass,
                   minimumSize: const Size(48, 44),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (items.isEmpty)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
               child: Text(
                 'No expenses yet. Add one or import a statement.',
-                style: TextStyle(color: LedgerColors.muted),
+                style: GoogleFonts.manrope(color: LedgerColors.muted),
               ),
             )
           else
-            ...items.map((e) => _ExpenseTile(
-                  expense: e,
-                  onEdit: () => _openEditor(existing: e),
-                  onDelete: () async {
-                    final ok = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Delete expense?'),
-                        content: Text(e.note),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancel'),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Delete'),
-                          ),
-                        ],
+            ...items.map(
+              (e) => _ExpenseTile(
+                expense: e,
+                onEdit: () => _openEditor(existing: e),
+                onDelete: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(
+                        'Delete expense?',
+                        style: GoogleFonts.fraunces(fontWeight: FontWeight.w600),
                       ),
-                    );
-                    if (ok == true) {
-                      await store.deleteExpense(e.id);
-                      setState(() {});
-                    }
-                  },
-                )),
+                      content: Text(e.note),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: const Text('Delete'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok == true) {
+                    await store.deleteExpense(e.id);
+                    setState(() {});
+                  }
+                },
+              ),
+            ),
         ],
       ),
     );
@@ -120,7 +123,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     if (widget.embedded) return list;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [FadeSlideIn(child: list)],
     );
   }
@@ -139,8 +142,14 @@ class _ExpenseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
+      decoration: BoxDecoration(
+        color: LedgerColors.voidBlack.withValues(alpha: 0.28),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LedgerColors.line),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -150,7 +159,10 @@ class _ExpenseTile extends StatelessWidget {
               children: [
                 Text(
                   expense.note,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: GoogleFonts.manrope(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -159,9 +171,9 @@ class _ExpenseTile extends StatelessWidget {
                     expense.category.label,
                     if (expense.source != null) expense.source!,
                   ].join(' · '),
-                  style: const TextStyle(
+                  style: GoogleFonts.manrope(
                     color: LedgerColors.muted,
-                    fontSize: 13,
+                    fontSize: 12,
                   ),
                 ),
               ],
@@ -170,9 +182,15 @@ class _ExpenseTile extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                formatInr(expense.amount),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              Padding(
+                padding: const EdgeInsets.only(right: 8, top: 2),
+                child: Text(
+                  formatInr(expense.amount),
+                  style: GoogleFonts.manrope(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
+                ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -272,7 +290,10 @@ class _ExpenseFormState extends State<ExpenseForm> {
         children: [
           Text(
             widget.initial == null ? 'Add expense' : 'Edit expense',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            style: GoogleFonts.fraunces(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -328,11 +349,13 @@ class _ExpenseFormState extends State<ExpenseForm> {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: busy ? null : _save,
-            child: Text(busy
-                ? 'Saving…'
-                : widget.initial == null
-                    ? 'Add expense'
-                    : 'Update'),
+            child: Text(
+              busy
+                  ? 'Saving…'
+                  : widget.initial == null
+                      ? 'Add expense'
+                      : 'Update',
+            ),
           ),
           const SizedBox(height: 8),
         ],
